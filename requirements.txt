@@ -1,0 +1,25 @@
+# Multimodal Elephant Detection System
+# Python Dependencies
+
+# Numerical Computing
+numpy
+
+# Audio Processing
+librosa
+
+# Machine Learning and Deep Learning
+tensorflow
+scikit-learn
+
+# Computer Vision
+ultralytics
+opencv-python
+ncnn
+
+# Network Communication
+requests
+gdown
+
+# Raspberry Pi Hardware
+RPi.GPIO
+picamera2
