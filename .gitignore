@@ -221,6 +221,53 @@ tempCodeRunnerFile.py
 
 # Marimo
 marimo/_static/
+# Virtual Environments
+venv/
+.venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Sensitive Information
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+*.pem
+*.key
+rclone.conf
+
+# Logs
+*.log
+logs/
+detect_log.txt
+sync_log.txt
+
+# Generated Audio Files
+audio_processed/
+processed_history.txt
+
+# Generated Visual Outputs
+runs/
+capture.png
+demo1.avi
+
+# Unused Model Formats
+*.pt
+*.torchscript
+*.onnx
+
+# Operating System Files
+Thumbs.db
+.DS_Store
+
+# Editor Configuration
+.vscode/
+.idea/
 marimo/_lsp/
 __marimo__/
 
