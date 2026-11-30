@@ -1,4 +1,36 @@
 Multimodal Elephant Detection and Wildlife Monitoring System
+Table of Contents
+1. Project Overview
+2. Objectives
+3. Key Features
+4. System Architecture
+5. Hardware Requirements
+6. Software and Technologies
+7. Repository Structure
+8. Raspberry Pi Setup
+9. Download the Repository
+10. Python Environment Setup
+11. Environment Configuration
+12. Telegram Bot Configuration
+13. Google Drive Configuration
+14. Acoustic Detection Module
+15. Dataset Preparation
+16. Custom CNN Training
+17. YAMNet Model
+18. Running Acoustic Detection
+19. Visual Detection Module
+20. Running Visual Detection
+21. GPIO Configuration
+22. Multimodal Integration
+23. Detection and Alert Mechanism
+24. Troubleshooting
+25. Project Results
+26. Applications
+27. Current Limitations
+28. Future Improvements
+29. Credits and Acknowledgments
+30. Licensing
+31. Project Status
 1. Project Overview
 The Multimodal Elephant Detection and Wildlife Monitoring System is an edge AI-based wildlife monitoring solution designed to detect elephants using both visual and acoustic information.
 The system integrates computer vision, deep learning, digital signal processing, embedded systems and IoT communication on a Raspberry Pi 4 platform.
@@ -31,30 +63,34 @@ Secure credential configuration using environment variables.
 4. System Architecture
 ```mermaid
 flowchart TD
-    A[Camera Input] --> B[OpenCV Frame Processing]
-    B --> C[YOLO11n NCNN Model]
-    C --> D[Elephant Detection]
-
-    E[Audio Recordings] --> F[Google Drive]
-    F --> G[Audio Acquisition]
-    G --> H[Librosa Preprocessing]
-
-    H --> I[Custom CNN]
-    H --> J[YAMNet]
-
-    I --> K[Hybrid Audio Classification]
+R[Raspberry Pi 4] --> M[Multimodal Launcher]
+    M -.-> A[Visual Detection Module]
+    M -.-> B[Acoustic Detection Module]
+    C[Camera Input] --> A
+    A --> D[OpenCV Frame Processing] --> E[YOLO11n NCNN Inference] --> F{Elephant Detected?}
+    G[Google Drive Audio Recordings] --> B --> H[Audio Preprocessing]
+    H --> I[Custom CNN - TFLite]
+    H --> J[YAMNet - TFLite]
+    I --> K[Confidence Score Comparison]
     J --> K
+    K --> L{Animal of Interest?}
+    F -->|Yes| N[GPIO17 Warning Indicator]
+    F -->|Yes| P[Telegram Bot API]
+    L -->|Yes| P
+    F -->|No| Q[Continue Visual Monitoring]
+    L -->|No| S[Continue Audio Monitoring]
+    P --> T[Remote User Notification]
 
-    D --> L[GPIO Warning Indicator]
-    D --> M[Telegram Notification]
-    K --> M
-
-    N[Raspberry Pi 4] -.-> C
-    N -.-> I
-    N -.-> J
-
-    O[Multimodal Launcher] -.-> B
-    O -.-> G
+    classDef system fill:#334155,stroke:#64748b,color:#fff
+    classDef visual fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef audio fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef alert fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+class R,M system
+    class A,C,D,E,Q visual
+    class B,G,H,I,J,K,S audio
+    class N,P,T alert
+    class F,L decision
 ```
 The acoustic and visual detection modules operate independently and concurrently on the Raspberry Pi.
 Both modules can generate Telegram notifications, while GPIO control is implemented in the visual detection module.
@@ -299,20 +335,28 @@ The class ordering must match the deployed CNN model.
 Acoustic Processing Pipeline
 ```mermaid
 flowchart TD
-    A[Audio Recording] --> B[Google Drive]
-    B --> C[Download WAV File]
-    C --> D[Audio Resampling]
-    D --> E[Mel Spectrogram Extraction]
-    E --> F[Custom CNN Inference]
-    D --> G[YAMNet Inference]
-    F --> H[Compare Classification Scores]
-    G --> H
-    H --> I[Final Animal Classification]
-    I --> J{Animal of Interest?}
-    J -->|Yes| K[Telegram Alert]
-    J -->|No| L[Continue Monitoring]
-    K --> M[Processed File Management]
-    L --> M
+A[Animal Sound Recording] --> B[Google Drive Storage] --> C[Download WAV Files] --> D[Select Unprocessed Audio]
+    D --> E[Resample to 16 kHz]
+    E --> F[Pad or Truncate Audio] --> G[64-Band Mel Spectrogram] --> H[Convert to Decibel Scale] --> I[Custom CNN Inference]
+    E --> J[YAMNet Waveform Input] --> K[YAMNet Inference]
+    I --> L[Compare Confidence Scores]
+    K --> L
+    L --> M[Final Animal Classification] --> N{Elephant, Lion or Tiger?}
+    N -->|Yes| O[Telegram Alert Logic]
+    N -->|No| P[No Alert]
+    O --> Q[Move Audio to Processed Folder]
+    P --> Q
+    Q --> R[Update Processed History] --> S[Wait for Next Recording] --> C
+
+    classDef system fill:#334155,stroke:#64748b,color:#fff
+    classDef visual fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef audio fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef alert fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+class A,B,C,D visual
+    class E,F,G,H,I,J,K,L,M audio
+    class N decision
+    class O,P,Q,R,S alert
 ```
 Audio Preprocessing
 The custom CNN uses mel spectrogram features to represent audio signals in the time-frequency domain.
@@ -372,6 +416,38 @@ Max pooling layers.
 Flatten layer.
 Dense layer with 128 neurons.
 Softmax output layer for five animal classes.
+```mermaid
+flowchart TD
+A["Input: Mel Spectrogram 64 x 126 x 1"] --> B["Conv2D: 32 Filters, 3 x 3, ReLU"] --> C["MaxPooling2D: 2 x 2"]
+    C --> D["Conv2D: 64 Filters, 3 x 3, ReLU"] --> E["MaxPooling2D: 2 x 2"] --> F["Flatten: 26880 Features"]
+    F --> G["Dense: 128 Neurons, ReLU"] --> H["Dense: 5 Neurons, Softmax"]
+    H --> I[Cat]
+    H --> J[Dog]
+    H --> K[Elephant]
+    H --> L[Lion]
+    H --> M[Tiger]
+
+    classDef system fill:#334155,stroke:#64748b,color:#fff
+    classDef visual fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef audio fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef alert fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+class A,C,E visual
+    class B,D audio
+    class F,G decision
+    class H,I,J,K,L,M alert
+```
+CNN Layer Configuration
+Layer	Output Shape (excluding batch)
+Input	64 x 126 x 1
+Conv2D - 32 filters	62 x 124 x 32
+MaxPooling2D	31 x 62 x 32
+Conv2D - 64 filters	29 x 60 x 64
+MaxPooling2D	14 x 30 x 64
+Flatten	26880
+Dense	128
+Softmax	5
+These dimensions describe the training architecture, not a verified inspection of the deployed model.
 Training Configuration
 Parameter	Value
 Sampling frequency	16 kHz
@@ -464,17 +540,25 @@ All three model files should be retained in the model directory.
 Visual Detection Workflow
 ```mermaid
 flowchart TD
-    A[Camera Input] --> B[Capture Video Frame]
-    B --> C[YOLO11n NCNN Inference]
-    C --> D[Bounding Boxes and Confidence]
-    D --> E{Elephant Detected?}
-    E -->|Yes| F[Activate GPIO Indicator]
-    E -->|Yes| G[Send Telegram Alert]
-    E -->|No| H[Deactivate GPIO Indicator]
-    F --> I[Display Detection Results]
-    G --> I
-    H --> I
-    I --> B
+A[Initialize Visual Detection] --> B[Load YOLO11n NCNN Model] --> C[Initialize Camera and GPIO] --> D[Capture Video Frame]
+    D --> E[YOLO Model Inference] --> F[Extract Bounding Boxes and Classes] --> G[Apply Confidence Threshold] --> H{Elephant Detected?}
+    H -->|Yes| I[Activate GPIO17] --> J[Telegram Alert with Cooldown]
+    H -->|No| K[Deactivate GPIO17]
+    J --> L[Display Bounding Boxes and FPS]
+    K --> L
+    L --> M{Stop Requested?}
+    M -->|No| D
+    M -->|Yes| N[Release Camera Resources] --> O[GPIO Cleanup] --> P[End]
+
+    classDef system fill:#334155,stroke:#64748b,color:#fff
+    classDef visual fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef audio fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef alert fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+class A,B,C,D visual
+    class E,F,G,L audio
+    class H,M decision
+    class I,J,K,N,O,P alert
 ```
 20. Running Visual Detection
 From the project root, load the environment variables.
@@ -528,6 +612,26 @@ Argument	Purpose
 The visual module uses OpenCV display windows and may require a graphical desktop environment.
 21. GPIO Configuration
 The visual detection module uses BCM GPIO17 as the warning output.
+Hardware Connection Diagram
+```mermaid
+flowchart TD
+P[USB-C Power Supply] --> R[Raspberry Pi 4]
+    C[Raspberry Pi Camera] -->|CSI Interface| R
+    N[Wi-Fi or Ethernet] <-->|Network| R
+    R -->|GPIO17 - Pin 11| S[330 Ohm Resistor] --> L[LED Anode] --> G[LED Cathode]
+    G -->|GND - Pin 6| R
+    N <--> D[Google Drive]
+    N <--> T[Telegram Bot API]
+
+    classDef system fill:#334155,stroke:#64748b,color:#fff
+    classDef visual fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef audio fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef alert fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+class R,P,C alert
+    class N,D,T visual
+    class S,L,G decision
+```
 LED Connection
 Raspberry Pi Pin	Connection
 GPIO17 — Physical Pin 11	Resistor and LED anode
@@ -560,6 +664,29 @@ Waits briefly before launching visual detection.
 Executes both detection modules concurrently.
 Monitors the detection processes.
 Terminates the processes when the system is stopped.
+Multimodal Execution Flowchart
+```mermaid
+flowchart TD
+A[Execute run_both.sh] --> B[Identify Project Directory] --> C[Load Environment Variables] --> D[Validate Scripts, Environments and Model] --> E{Validation Successful?}
+    E -->|No| F[Display Error and Exit]
+    E -->|Yes| G[Launch Audio Detection] --> H[Wait 5 Seconds] --> I[Launch YOLO Detection]
+    G -.-> J[Audio Detection Process] --> L[Independent Audio Alerts]
+    I -.-> K[Visual Detection Process] --> M[Independent Visual Alerts and GPIO]
+    I --> N[Monitor Background Processes] --> O{Process Exits or Stop Signal?}
+    O -->|No| N
+    O -->|Yes| P[Terminate Detection Processes] --> Q[Stop Monitoring]
+
+    classDef system fill:#334155,stroke:#64748b,color:#fff
+    classDef visual fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef audio fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef alert fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+class A,B,C,D,H,N system
+    class G,J,L audio
+    class I,K,M visual
+    class E,O decision
+    class F,P,Q alert
+```
 Run the Complete System
 Navigate to the project root directory.
 ```bash
