@@ -19,7 +19,7 @@ set -e
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-AUDIO_DIR="$PROJECT_DIR/audiodata"
+AUDIO_DIR="$PROJECT_DIR/acoustic_detection"
 YOLO_DIR="$PROJECT_DIR/yolo"
 
 AUDIO_PYTHON="$AUDIO_DIR/venv/bin/python"

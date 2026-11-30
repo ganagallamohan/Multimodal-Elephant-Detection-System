@@ -130,7 +130,7 @@ gdown	Google Drive file downloading
 ```text
 Multimodal-Elephant-Detection-System/
 │
-├── audiodata/
+├── acoustic_detection/
 │   ├── dataset/
 │   │   ├── Cat/
 │   │   ├── Dog/
@@ -161,7 +161,7 @@ Multimodal-Elephant-Detection-System/
 ```
 Folder Description
 Folder	Description
-audiodata	Audio classification, training, datasets and audio models
+acoustic_detection	Audio classification, training, datasets and audio models
 yolo	Visual detection and pretrained NCNN model
 multimodal	Combined audio and visual detection launcher
 Important Files
@@ -219,7 +219,7 @@ This helps manage the dependencies of TensorFlow and Ultralytics independently.
 10.1 Audio Detection Environment
 From the project root directory:
 ```bash
-cd audiodata
+cd acoustic_detection
 ```
 Create the virtual environment.
 ```bash
@@ -463,7 +463,7 @@ Output format	TensorFlow Lite
 Run the Training Script
 Navigate to the audio module.
 ```bash
-cd audiodata
+cd acoustic_detection
 source venv/bin/activate
 ```
 Run the training program.
@@ -497,7 +497,7 @@ set +a
 ```
 Navigate to the audio detection folder.
 ```bash
-cd audiodata
+cd acoustic_detection
 source venv/bin/activate
 ```
 Start acoustic detection.
